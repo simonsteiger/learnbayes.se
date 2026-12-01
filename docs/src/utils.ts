@@ -61,8 +61,8 @@ interface BookClubSessionDetails {
   start: Date;
   end: Date;
   place: string;
-  chapters: number[];
-  lectures: Lecture[];
+  chapters?: number[];
+  lectures?: Lecture[];
 }
 
 export const formatList = (items: (string | number)[]) => new Intl.ListFormat('en').format(items.map(String))
@@ -72,8 +72,9 @@ export const pluralise = (noun: string, count: number) => (count === 1 ? noun : 
 export const getBookClubCalendarEventLink = (session: BookClubSessionDetails) => {
   const { start, end, place, chapters, lectures } = session
   const url = 'https://learnbayes.se/book-club/sessions'
-  const lectureList = formatList(lectures.map(({ label, url }) => `${label} (${url})`))
-  const preparation = `We recommend watching video ${pluralise('lecture', lectures.length)} ${lectureList} and reading ${pluralise('chapter', chapters.length)} ${formatList(chapters)}.`
+  const preparation = chapters && lectures
+    ? `We recommend watching video ${pluralise('lecture', lectures.length)} ${formatList(lectures.map(({ label, url }) => `${label} (${url})`))} and reading ${pluralise('chapter', chapters.length)} ${formatList(chapters)}.`
+    : 'Chapters and video lectures to be announced.'
 
   return toCalendarDataUrl({
     start: start.getTime(),
