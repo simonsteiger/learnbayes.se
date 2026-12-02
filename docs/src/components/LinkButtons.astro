@@ -1,0 +1,50 @@
+---
+import { LinkButton } from '@astrojs/starlight/components';
+import { Icon } from 'astro-icon/components';
+
+export interface ButtonLink {
+	label: string;
+	href: string;
+	/** Iconify name, e.g. `ph:presentation-chart-duotone`. */
+	icon?: string;
+}
+
+/** Slotted buttons are placed before `links`. */
+interface Props {
+	links?: ButtonLink[];
+}
+
+const { links = [] } = Astro.props;
+---
+
+<div class="link-buttons">
+	<slot />
+	{
+		links.map(({ label, href, icon }) => (
+			<LinkButton href={href}>
+				{icon && <Icon name={icon} class="link-buttons__icon" />}
+				{label}
+			</LinkButton>
+		))
+	}
+</div>
+
+<style lang="scss">
+	.link-buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 1.25rem;
+	}
+
+	.link-buttons__icon {
+		font-size: 1.25em;
+		width: 1em;
+		height: 1em;
+	}
+
+	.link-buttons :global(.sl-link-button) {
+		margin: 0;
+		border-radius: 0.6rem;
+	}
+</style>
