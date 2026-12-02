@@ -13,4 +13,4 @@ links:
   julia: null
 ---
 
-This is a recap of our [Bayesian Workflow workshop](/events/workflow-workshop/) plus some extra goodies about counterfactuals that we only covered briefly in the workshop.
+This is a recap notebook for our [Bayesian Workflow workshop](/events/workflow-workshop/) covering simulation, model fitting and MCMC plus some extra goodies about counterfactuals that we only covered briefly in the workshop.
