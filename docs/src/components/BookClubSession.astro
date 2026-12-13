@@ -1,29 +1,21 @@
 ---
-import { LinkButton } from '@astrojs/starlight/components';
-import { Icon } from 'astro-icon/components';
 import IconLine from '@components/IconLine.astro';
 import CalendarButton from '@components/CalendarButton.astro';
+import LinkButtons, { type ButtonLink } from '@components/LinkButtons.astro';
 import { formatList, formatTime, getBookClubCalendarEventLink, pluralise, setTime, type Lecture } from 'src/utils';
-
-interface SessionLink {
-	label: string;
-	href: string;
-	/** Iconify name, e.g. `ph:presentation-chart-duotone`. */
-	icon?: string;
-}
 
 interface Props {
 	/** Calendar date of the session as `YYYY-MM-DD`. */
 	date: string;
-	/** Chapters of Statistical Rethinking, e.g. `[1, 2]`. */
-	chapters: number[];
-	/** Accompanying video lectures, e.g. `[{ label: 'A01', url: '…' }]`. */
-	lectures: Lecture[];
+	/** Chapters of Statistical Rethinking, e.g. `[1, 2]`. Omit together with `lectures` while TBA. */
+	chapters?: number[];
+	/** Accompanying video lectures, e.g. `[{ label: 'A01', url: '…' }]`. Omit together with `chapters` while TBA. */
+	lectures?: Lecture[];
 	startTime?: string;
 	stopTime?: string;
 	place?: string;
 	/** Extra buttons shown after "Add to calendar". */
-	links?: SessionLink[];
+	links?: ButtonLink[];
 }
 
 const {
@@ -40,17 +32,21 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
 	throw new Error(`BookClubSession: \`date\` must be YYYY-MM-DD, received ${JSON.stringify(date)}`);
 }
 
-if (chapters.length === 0) {
+if ((chapters === undefined) !== (lectures === undefined)) {
+	throw new Error(`BookClubSession: give both \`chapters\` and \`lectures\`, or neither while TBA (session on ${date})`);
+}
+
+if (chapters?.length === 0) {
 	throw new Error(`BookClubSession: \`chapters\` must not be empty (session on ${date})`);
 }
 
-if (lectures.length === 0) {
+if (lectures?.length === 0) {
 	throw new Error(`BookClubSession: \`lectures\` must not be empty (session on ${date})`);
 }
 
-const remainingLectures = [...lectures];
+const remainingLectures = [...(lectures ?? [])];
 const lectureListParts = new Intl.ListFormat('en')
-	.formatToParts(lectures.map(({ label }) => label))
+	.formatToParts(remainingLectures.map(({ label }) => label))
 	.map(({ type, value }) => (type === 'element' ? remainingLectures.shift()! : value));
 
 const day = new Date(date);
@@ -77,8 +73,16 @@ const calendarEventLink = getBookClubCalendarEventLink({
 	</IconLine>
 	<IconLine icon="ph:map-pin-duotone">{place}</IconLine>
 	<IconLine icon="ph:books-duotone">
-		{`${pluralise('Chapter', chapters.length)} ${formatList(chapters)}, video ${pluralise('lecture', lectures.length)} `}
-		{lectureListParts.map((part) => (typeof part === 'string' ? part : <a href={part.url}>{part.label}</a>))}
+		{
+			chapters && lectures ? (
+				<>
+					{`${pluralise('Chapter', chapters.length)} ${formatList(chapters)}, video ${pluralise('lecture', lectures.length)} `}
+					{lectureListParts.map((part) => (typeof part === 'string' ? part : <a href={part.url}>{part.label}</a>))}
+				</>
+			) : (
+				'Chapters and video lectures TBA'
+			)
+		}
 	</IconLine>
 
 	{
@@ -89,17 +93,9 @@ const calendarEventLink = getBookClubCalendarEventLink({
 		)
 	}
 
-	<div class="session__buttons">
+	<LinkButtons links={links}>
 		<CalendarButton href={calendarEventLink} filename={`${date} - Learn Bayes - Book Club.ics`} />
-		{
-			links.map(({ label, href, icon }) => (
-				<LinkButton href={href}>
-					{icon && <Icon name={icon} class="session__button-icon" />}
-					{label}
-				</LinkButton>
-			))
-		}
-	</div>
+	</LinkButtons>
 </div>
 
 <style lang="scss">
@@ -111,21 +107,4 @@ const calendarEventLink = getBookClubCalendarEventLink({
 		margin-top: 1rem;
 	}
 
-	.session__button-icon {
-		font-size: 1.25em;
-		width: 1em;
-		height: 1em;
-	}
-
-	.session__buttons {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem;
-		margin-top: 1.25rem;
-	}
-
-	.session :global(.sl-link-button) {
-		margin: 0;
-		border-radius: 0.6rem;
-	}
 </style>
